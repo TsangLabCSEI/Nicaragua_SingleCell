@@ -50,7 +50,7 @@ rule fit_linear_models:
 
 rule fit_linear_models_simplified:
     input:
-        gene_sets="data/input/gene_sets/combined_gene_sets.RDS",
+        gene_sets="data/input/gene_sets/kegg_go_btm_reactome_foointerferon.rds",
         pbulk_obj="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds"
     output:
         fit="data/output/simplified_age_model_limma_fit_list.rds",

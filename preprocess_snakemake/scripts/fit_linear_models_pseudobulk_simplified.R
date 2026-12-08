@@ -10,11 +10,13 @@ RESULT_FIT <- snakemake@output[["fit"]]
 RESULT_OUT <- snakemake@output[["results"]]
 
 fit_list <- lapply(pbulk, function(dge){
+  dge <- dge[, !is.na(as.numeric(dge$samples$age))]
   meta <- dge$samples %>%
     select(matched.individual, matched.timepoint.age) %>%
     rename(age = matched.timepoint.age, subject = matched.individual)
  
   meta$age <- as.numeric(meta$age) 
+
   design <- model.matrix(~age + subject, meta)
   
   v <- voom(dge, design = design)
