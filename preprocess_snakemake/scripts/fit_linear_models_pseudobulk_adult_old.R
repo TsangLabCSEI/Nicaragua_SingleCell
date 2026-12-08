@@ -42,8 +42,7 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
     # make things factors ---------------------------------------------
     meta <- dge$samples
     meta$Donor_id <- factor(meta$Donor_id)
-    meta$Age <- factor(meta$Age)
-    meta$Age <- as.numeric(meta$Age)*12
+    meta$Age <- as.numeric(as.character(meta$Age))*12
     meta$Batch <- factor(meta$Batch)
 
     print("fit simplified age model")
