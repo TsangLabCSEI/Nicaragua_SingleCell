@@ -24,7 +24,7 @@ dataset.query.harmonized <- FindNeighbors(dataset.query.harmonized, dims = 1:15,
 dataset.query.harmonized <- FindClusters(dataset.query.harmonized, resolution = 1, features=VariableFeatures(dataset.query.harmonized))
 dataset.query.harmonized <- RunUMAP(dataset.query.harmonized, dims=1:15, reduction = "harmony") #batch3, n.neighbors = 5L, min.dist = 0.3 #batch4 dims=1:15 #all dims=1:15
 pdf("data/output/UMAP.pdf")
-DimPlot(dataset.query.harmonized, reduction = "umap", group.by = "manual.cid", label = TRUE, repel = TRUE, raster=FALSE, label.size = 4, shuffle = TRUE)
+DimPlot(dataset.query.harmonized, reduction = "umap", group.by = "manual.cid", label = TRUE, repel = TRUE, raster=FALSE, label.size = 4, shuffle = TRUE) + NoLegend()
 dev.off()
 
 
@@ -39,7 +39,7 @@ for (i in unique(dataset.query$matched.individual)){
     g<-unique(dataset.t$gender)
     tab<-table(dataset.t$manual.cid)
     if (sum(tab)>100){
-      nica_list[[paste0(i,"_",t,"_",b,"_",g)]]<-table(dataset.t$manual.cid)
+      nica_list[[paste0(i,"_",t,"_",b,"_",g)]]<-tab
     }
   }
 }
@@ -71,5 +71,5 @@ age_df %>%
     theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank(),panel.background = element_blank()) +
     scale_x_continuous(breaks = seq(1,20,1)) +
     xlab("Followed age range")
-ggsave("data/output/individuals.pdf")
+ggsave("data/output/individuals.pdf",width = 5.25, height = 6.9, units = "in")
 

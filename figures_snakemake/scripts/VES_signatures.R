@@ -67,17 +67,17 @@ dev.off()
 #visualize subject variance time trends for selected immune response signature
 
 stability_slope_df<-ImmuneAgeStability::compute_signature_stability_slope(signature_name = "IAB-Bcell", signature = ImmuneAgeStability::baseline_signatures$ia_bcell)
-pdf("data/output/IAB-Bcell-stability_trend.pdf")
+pdf("data/output/IAB-Bcell-stability_trend.pdf",width=4,height=3.5)
 ImmuneAgeStability::plot_signature_stability_bars(stability_slope_df)
 dev.off()
 
 stability_slope_df<-ImmuneAgeStability::compute_signature_stability_slope(signature_name = "IFN", signature = ImmuneAgeStability::baseline_signatures$IFN)
-pdf("data/output/IFN-stability_trend.pdf")
+pdf("data/output/IFN-stability_trend.pdf",width=4,height=3.5)
 ImmuneAgeStability::plot_signature_stability_bars(stability_slope_df)
 dev.off()
 
 stability_slope_df<-ImmuneAgeStability::compute_signature_stability_slope(signature_name = "CD8 VM GPR56hi", signature = ImmuneAgeStability::baseline_signatures$GPR56highvslow_CD8_EM_sig)
-pdf("data/output/CD8_VM_GPR56hi-stability_trend.pdf")
+pdf("data/output/CD8_VM_GPR56hi-stability_trend.pdf",width=4,height=3.5)
 ImmuneAgeStability::plot_signature_stability_bars(stability_slope_df)
 dev.off()
 
@@ -89,7 +89,7 @@ for(ct in names(ImmuneAgeStability::gene_stability)){
 background_gene_VES_df<-do.call(rbind,background_gene_VES)
 background_gene_VES_df<-background_gene_VES_df[background_gene_VES_df$celltype==background_gene_VES_df$signature,]
 background_gene_VES_df$signature<-"Background"
-pdf("data/output/Background-stability_trend.pdf")
+pdf("data/output/Background-stability_trend.pdf",width=4,height=3.5)
 plot_signature_stability_bars(background_gene_VES_df)
 dev.off()
 
