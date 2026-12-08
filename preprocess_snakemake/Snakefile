@@ -13,7 +13,15 @@ rule all:
         "data/output/age_subject_variance_VESlist_adult_old_aging_cohort_renorm.RDS",
         "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object.rds",
         "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds",
-        "data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels.rds"
+        "data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels.rds",
+        "data/output/NICA_sorted_coarse_pbulk_fsex_vpars_object.rds",
+        "data/output/NICA_sorted_coarse_pbulk_fsex_vpars_object_renorm.rds",
+        "data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_coarse.rds",
+        "data/output/NICA_sorted_coarse_pbulk_limma_fgsea_simplified_age_results.rds",
+        "data/output/NICA_sorted_fine_pbulk_fsex_vpars_object.rds",
+        "data/output/NICA_sorted_fine_pbulk_fsex_vpars_object_renorm.rds",
+        "data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_fine.rds",
+        "data/output/NICA_sorted_fine_pbulk_limma_fgsea_simplified_age_results.rds"
 
 rule export_pseudobulk:
     input:
@@ -23,11 +31,43 @@ rule export_pseudobulk:
     script:
         "scripts/export_pseudobulk.R"
 
+rule export_pseudobulk_srt_cors:
+    input:
+        seurat_obj="data/input/sorted_filt_coarse.RDS"
+    output:
+        pbulk_out="data/output/NICA_sorted_coarse_pbulk.rds"
+    script:
+        "scripts/export_pseudobulk.R"
+
+rule export_pseudobulk_srt_fine:
+    input:
+        seurat_obj="data/input/seurat_object/NICAall_sorted_fine_manual_labeled.rds"
+    output:
+        pbulk_out="data/output/NICA_sorted_fine_pbulk.rds"
+    script:
+        "scripts/export_pseudobulk.R"
+
 rule normalize_pseudobulk:
     input:
         pbulk_obj="data/output/NICA_batch1to4_new_timepoints_cleaned.rds"
     output:
         pbulk_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds"
+    script:
+        "scripts/normalize_and_batch_correct_pseudobulk.R"
+
+rule normalize_pseudobulk_srt_cors:
+    input:
+        pbulk_obj="data/output/NICA_sorted_coarse_pbulk.rds"
+    output:
+        pbulk_out="data/output/NICA_sorted_coarse_pbulk_normalized.rds"
+    script:
+        "scripts/normalize_and_batch_correct_pseudobulk.R"
+
+rule normalize_pseudobulk_srt_fine:
+    input:
+        pbulk_obj="data/output/NICA_sorted_fine_pbulk.rds"
+    output:
+        pbulk_out="data/output/NICA_sorted_fine_pbulk_normalized.rds"
     script:
         "scripts/normalize_and_batch_correct_pseudobulk.R"
 
@@ -49,6 +89,26 @@ rule fit_linear_models:
     script:
         "scripts/fit_linear_models_pseudobulk.R"
 
+rule fit_linear_models_srt_cors:
+    input:
+        pbulk_obj="data/output/NICA_sorted_coarse_pbulk_normalized.rds"
+    output:
+        vpars_out="data/output/NICA_sorted_coarse_pbulk_fsex_vpar.rds",
+        spline_out="data/output/NICA_sorted_coarse_pbulk_fsex_spline.rds",
+        modelfit_out="data/output/NICA_sorted_coarse_pbulk_fsex_modelfit.rds"
+    script:
+        "scripts/fit_linear_models_pseudobulk.R"
+
+rule fit_linear_models_srt_fine:
+    input:
+        pbulk_obj="data/output/NICA_sorted_fine_pbulk_normalized.rds"
+    output:
+        vpars_out="data/output/NICA_sorted_fine_pbulk_fsex_vpar.rds",
+        spline_out="data/output/NICA_sorted_fine_pbulk_fsex_spline.rds",
+        modelfit_out="data/output/NICA_sorted_fine_pbulk_fsex_modelfit.rds"
+    script:
+        "scripts/fit_linear_models_pseudobulk.R"
+
 rule fit_linear_models_simplified:
     input:
         gene_sets="data/input/gene_sets/kegg_go_btm_reactome_foointerferon.rds",
@@ -56,6 +116,26 @@ rule fit_linear_models_simplified:
     output:
         fit="data/output/simplified_age_model_limma_fit_list.rds",
         results="data/output/NICA_batch1to4_new_timepoints_limma_fgsea_simplified_age_results.rds"
+    script:
+        "scripts/fit_linear_models_pseudobulk_simplified.R"
+
+rule fit_linear_models_srt_cors_simplified:
+    input:
+        gene_sets="data/input/gene_sets/kegg_go_btm_reactome_foointerferon.rds",
+        pbulk_obj="data/output/NICA_sorted_coarse_pbulk_normalized.rds"
+    output:
+        fit="data/output/NICA_sorted_coarse_pbulk_simplified_age_model_limma_fit_list.rds",
+        results="data/output/NICA_sorted_coarse_pbulk_limma_fgsea_simplified_age_results.rds"
+    script:
+        "scripts/fit_linear_models_pseudobulk_simplified.R"
+
+rule fit_linear_models_srt_fine_simplified:
+    input:
+        gene_sets="data/input/gene_sets/kegg_go_btm_reactome_foointerferon.rds",
+        pbulk_obj="data/output/NICA_sorted_fine_pbulk_normalized.rds"
+    output:
+        fit="data/output/NICA_sorted_fine_pbulk_simplified_age_model_limma_fit_list.rds",
+        results="data/output/NICA_sorted_fine_pbulk_limma_fgsea_simplified_age_results.rds"
     script:
         "scripts/fit_linear_models_pseudobulk_simplified.R"
 
@@ -75,6 +155,28 @@ rule enrich_and_renorm_vpar_results:
         vpars_object="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object.rds",
         vpars_object_renorm="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds",
         enrichment_df="data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels.rds"
+    script:
+        "scripts/enrich_and_renorm_vpar_results.R"
+
+rule enrich_and_renorm_vpar_results_coarse:
+    input:
+        vpars="data/output/NICA_sorted_coarse_pbulk_fsex_vpar.rds",
+        nrchd_genes="data/input/paper_supplementary_tables/supp_tables_S10.csv"
+    output:
+        vpars_object="data/output/NICA_sorted_coarse_pbulk_fsex_vpars_object.rds",
+        vpars_object_renorm="data/output/NICA_sorted_coarse_pbulk_fsex_vpars_object_renorm.rds",
+        enrichment_df="data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_coarse.rds"
+    script:
+        "scripts/enrich_and_renorm_vpar_results.R"
+
+rule enrich_and_renorm_vpar_results_fine:
+    input:
+        vpars="data/output/NICA_sorted_fine_pbulk_fsex_vpar.rds",
+        nrchd_genes="data/input/paper_supplementary_tables/supp_tables_S10.csv"
+    output:
+        vpars_object="data/output/NICA_sorted_fine_pbulk_fsex_vpars_object.rds",
+        vpars_object_renorm="data/output/NICA_sorted_fine_pbulk_fsex_vpars_object_renorm.rds",
+        enrichment_df="data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_fine.rds"
     script:
         "scripts/enrich_and_renorm_vpar_results.R"
 
