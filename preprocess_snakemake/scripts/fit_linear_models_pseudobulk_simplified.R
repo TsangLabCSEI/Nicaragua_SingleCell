@@ -5,7 +5,9 @@ library(variancePartition)
 library(fgsea)
 library(dplyr)
 
-pbulk <- readRDS(snakemake@input[["pbulk_obj"]]) #"data/output/NICA_batch2to4_new_timepoints_cleaned_normalized.rds") #snakemake@input[["pbulk_obj"]])
+pbulk <- readRDS(snakemake@input[["pbulk_obj"]])
+RESULT_FIT <- snakemake@output[["fit"]]
+RESULT_OUT <- snakemake@output[["results"]]
 
 fit_list <- lapply(pbulk, function(dge){
   meta <- dge$samples %>%
@@ -22,7 +24,7 @@ fit_list <- lapply(pbulk, function(dge){
   fit <- eBayes(fit)
 })
 
-saveRDS(fit_list, "data/output/simplified_age_model_limma_fit_list.rds")
+saveRDS(fit_list, RESULT_FIT)
 
 toptab_list <- lapply(fit_list, function(fit){
   topTable(fit, coef = "age", number = Inf) %>%
@@ -41,4 +43,4 @@ fgsea_list <- lapply(toptab_list, function(toptab){
                     minSize=15)
 })
 
-saveRDS(fgsea_list, "data/output/NICA_batch1to4_new_timepoints_limma_fgsea_simplified_age_results.rds")
+saveRDS(fgsea_list, RESULT_OUT)

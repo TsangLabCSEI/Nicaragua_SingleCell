@@ -10,8 +10,8 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
   DGE.IN.PATH <- paste0(a,".rds")
   
   # Output Paths ----------------------------------------------------
-  VAR.OUT.PATH <- paste0(a,"_fsex_vpar.rds")
-  SPLINE.OUT.PATH <- paste0(a,"_fsex_spline.rds")
+  VAR.OUT.PATH <- snakemake@output[["vpars_out"]]
+  SPLINE.OUT.PATH <- snakemake@output[["spline_out"]]
 
   all_tts_vpar<-list()
   all_tts<-list()
