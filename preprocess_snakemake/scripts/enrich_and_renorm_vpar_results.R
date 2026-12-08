@@ -23,10 +23,16 @@ for (i in seq(1,dim(nrchd_gene_df)[1])){
   genesetl[[nrchd_gene_df[i,"pathway"]]]<-unlist(str_split(nrchd_gene_df[i,"leadingEdge"]," "))
 }
 
+#renorm vpars by taking out batch variance
+sc_varpart <- vpars %>% mutate(var_bio_sum = subject_variance_explained + sex_variance_explained + age_variance_explained + residual_variance_explained) %>% mutate(ves_renorm = subject_variance_explained / var_bio_sum, vex_renorm= sex_variance_explained / var_bio_sum, vea_renorm= age_variance_explained / var_bio_sum, res_renorm=residual_variance_explained / var_bio_sum)
+sc_varpart<-sc_varpart[c("ves_renorm","vex_renorm","vea_renorm","res_renorm","celltype","gene")]
+colnames(sc_varpart)<-c("subject_variance_explained","sex_variance_explained","age_variance_explained","residual_variance_explained","celltype","gene")
+saveRDS(sc_varpart,snakemake@output[["vpars_object_renorm"]])
+
 #double enrich VES enriched genes in single cell
 enrichment_list<-list()
-for (ct in unique(vpars$celltype)){
-  vpars_ct<-vpars[which(vpars$celltype==ct),]
+for (ct in unique(sc_varpart$celltype)){
+  vpars_ct<-sc_varpart[which(sc_varpart$celltype==ct),]
   ranks <- vpars_ct$subject_variance_explained
   names(ranks)<-vpars_ct$gene
   ranks <- sort(ranks, decreasing = T)
@@ -40,10 +46,3 @@ enrichment_df<-do.call(rbind,enrichment_list)
 enrichment_df$nlog_pval<-(-log10(enrichment_df$pval))
 
 saveRDS(enrichment_df,snakemake@output[["enrichment_df"]])
-
-#renorm vpars by taking out batch variance
-
-sc_varpart <- vpars %>% mutate(var_bio_sum = subject_variance_explained + sex_variance_explained + age_variance_explained + residual_variance_explained) %>% mutate(ves_renorm = subject_variance_explained / var_bio_sum, vex_renorm= sex_variance_explained / var_bio_sum, vea_renorm= age_variance_explained / var_bio_sum, res_renorm=residual_variance_explained / var_bio_sum)
-sc_varpart<-sc_varpart[c("ves_renorm","vex_renorm","vea_renorm","res_renorm","celltype","gene")]
-colnames(sc_varpart)<-c("subject_variance_explained","sex_variance_explained","age_variance_explained","residual_variance_explained","celltype","gene")
-saveRDS(sc_varpart,snakemake@output[["vpars_object_renorm"]])
