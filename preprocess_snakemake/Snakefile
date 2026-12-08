@@ -44,7 +44,8 @@ rule fit_linear_models:
         pbulk_obj="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds"
     output:
         vpars_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpar.rds",
-        spline_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_spline.rds"
+        spline_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_spline.rds",
+        modelfit_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_modelfit.rds"
     script:
         "scripts/fit_linear_models_pseudobulk.R"
 

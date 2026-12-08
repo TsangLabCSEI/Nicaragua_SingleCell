@@ -12,6 +12,7 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
   # Output Paths ----------------------------------------------------
   VAR.OUT.PATH <- snakemake@output[["vpars_out"]]
   SPLINE.OUT.PATH <- snakemake@output[["spline_out"]]
+  MODEL.OUT.PATH <- snakemake@output[["modelfit_out"]]
 
   all_tts_vpar<-list()
   all_tts<-list()
@@ -25,9 +26,9 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
     dge <- dge_a[[c]]
     
     # remove controls -------------------------------------------------
+    dge <- dge[, !is.na(dge$samples$matched.timepoint.age)]
     dge <- dge[, dge$samples$matched.timepoint.age!=1]
-    dge <- dge[, !is.na(dge$samples$age)]
-    dge <- dge[, as.numeric(dge$samples$matched.timepoint.age)<=14]
+    dge <- dge[, as.numeric(as.character(dge$samples$matched.timepoint.age))<=14]
     
     # make things factors ---------------------------------------------
     meta <- dge$samples
@@ -35,8 +36,7 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
     meta$gender[which(meta$gender=="M")]<-1
     meta$gender[which(meta$gender=="F")]<-2
     meta$gender <- as.numeric(meta$gender)
-    meta$matched.timepoint.age <- factor(meta$matched.timepoint.age)
-    meta$age.months <- as.numeric(meta$matched.timepoint.age)*12
+    meta$age.months <- as.numeric(as.character(meta$matched.timepoint.age))*12
     meta$batch <- factor(meta$batch)
     
     X <- elspline(meta$age.months, n = 4)
@@ -66,4 +66,5 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
   }
   saveRDS(all_tts_vpar,VAR.OUT.PATH)
   saveRDS(all_tts_spline,SPLINE.OUT.PATH)
+  saveRDS(all_tts_fitmm,MODEL.OUT.PATH)
 }
