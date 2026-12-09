@@ -17,7 +17,7 @@ age_corrp_list<-list()
 
 for (ct in intersect(unique(ultrastab_clust_vpars$celltype),names(nind_list))){
   print(ct)
-  ultra<-ultrastab[[ct]]
+  ultra<-ultrastab[[paste0(ct,"_top50")]]
   for (age in c("Adult","Old")){
    print(age)
    pseudo.sce.list<-nind_list[[ct]]
@@ -69,24 +69,42 @@ for (ct in intersect(unique(ultrastab_clust_vpars$celltype),names(nind_list))){
 age_corr_list_df<-do.call(rbind,age_corr_list)
 age_corrp_list_df<-as.data.frame(do.call(rbind,age_corrp_list))
 colnames(age_corrp_list_df)<-c("rho","p-val","pearson","slope","celltype","age")
-age_corrp_list_df<-age_corrp_list_df[age_corrp_list_df$celltype %in% c("Mono_Classical","CD8_EM","CD8_TEMRA","CD8_Naive"),]
+age_corrp_list_df<-age_corrp_list_df[age_corrp_list_df$celltype %in% c("Mono_Classical","CD8_EM","B_Naive","CD8_Naive"),]
 age_corr_list_df$ct_age_grp<-paste0(age_corr_list_df$celltype,"-",age_corr_list_df$age_group)
-age_corr_list_df.filt<-age_corr_list_df[age_corr_list_df$ct_age_grp %in% c("Mono_Classical-Adult","CD8_EM-Adult","Mono_Classical-Old","CD8_EM-Old"),]
-age_corr_list_df.filt$ct_age_grp_fct<-factor(age_corr_list_df.filt$ct_age_grp,levels=c("Mono_Classical-Adult","CD8_EM-Adult","Mono_Classical-Old","CD8_EM-Old"))
-ggplot(data=age_corr_list_df.filt[age_corr_list_df.filt$ultra=="normal",],aes(y=adult,x=young)) + geom_point(colour="black") + geom_density_2d(bins=150) + geom_abline(intercept = 0, slope = 1, color="blue", lwd=1) + geom_point(data=age_corr_list_df.filt[age_corr_list_df.filt$ultra=="ultrastab",],aes(y=adult,x=young), colour="red") + geom_smooth(method="lm",formula=y~x+0, se=F, lty=2, color="orange", lwd=1) + facet_wrap(vars(ct_age_grp_fct),nrow = 2) + theme_light()
-ggsave("data/output/AdultOld_Age_Correlations.pdf")
+#print(age_corr_list_df)
+age_corr_list_df.filt<-age_corr_list_df[age_corr_list_df$ct_age_grp %in% c("Mono_Classical-Adult","CD8_EM-Adult","CD8_Naive-Adult","Mono_Classical-Old","CD8_EM-Old","CD8_Naive-Old"),]
+age_corr_list_df.filt$ct_age_grp_fct<-factor(age_corr_list_df.filt$ct_age_grp,levels=c("Mono_Classical-Adult","CD8_EM-Adult","CD8_Naive-Adult","Mono_Classical-Old","CD8_EM-Old","CD8_Naive-Old"))
+print(unique(age_corr_list_df.filt$ct_age_grp_fct))
+#age_corr_list_df.filt<-age_corr_list_df[age_corr_list_df$ct_age_grp %in% c("Mono_Classical-Adult","CD8_EM-Adult","Mono_Classical-Old","CD8_EM-Old"),]
+#age_corr_list_df.filt$ct_age_grp_fct<-factor(age_corr_list_df.filt$ct_age_grp,levels=c("Mono_Classical-Adult","CD8_EM-Adult","Mono_Classical-Old","CD8_EM-Old"))
+
+#res.all<-list()
+#for (g in c("Mono_Classical-Adult","CD8_EM-Adult","CD8_Naive-Adult","Mono_Classical-Old","CD8_EM-Old","CD8_Naive-Old")){
+#	res.all[[g]]<-predict(lm(adult~young,age_corr_list_df.filt[age_corr_list_df.filt$ct_age_grp==g,]),age_corr_list_df.filt[age_corr_list_df.filt$ct_age_grp==g,],interval = "predict")
+#}
+#res.all.df<-as.data.frame(do.call(rbind,res.all))
+#age_corr_list_df.filt$fit<-res.all.df$fit
+#age_corr_list_df.filt$lwr<-res.all.df$lwr
+#age_corr_list_df.filt$upr<-res.all.df$upr
+
+ggplot(data=age_corr_list_df.filt[(age_corr_list_df.filt$ultra=="normal")&(age_corr_list_df.filt$age_group=="Old"),],aes(y=adult,x=young)) + geom_point(colour="black") + geom_density_2d(bins=150) + geom_abline(intercept = 0, slope = 1, color="blue", lwd=1) + geom_point(data=age_corr_list_df.filt[(age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old"),],aes(y=adult,x=young), colour="red") + geom_smooth(method="lm",formula=y~x+0, se=F, lty=2, color="orange", lwd=1) + facet_wrap(vars(ct_age_grp_fct),nrow = 1) + theme_light()
+#ggplot(data=age_corr_list_df.filt[(age_corr_list_df.filt$ultra=="normal")&(age_corr_list_df.filt$age_group=="Old"),],aes(y=adult,x=young)) + geom_point(colour="black") + geom_density_2d(bins=150) + geom_abline(intercept = 0, slope = 1, color="blue", lwd=1) + geom_point(data=age_corr_list_df.filt[(age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old"),],aes(y=adult,x=young), colour="red") + facet_wrap(vars(ct_age_grp_fct),nrow = 1) + theme_light()
+#geom_smooth(method="lm",formula=y~x+0, se=T, lty=2, color="orange", lwd=1)
+ggsave("data/output/AdultOld_Age_Correlations.pdf",width=10,height=4)
 
 
 age_corr_list_df.filt$delta<-age_corr_list_df.filt$adult-age_corr_list_df.filt$young
 age_corr_list_df.filt<-age_corr_list_df.filt[order(age_corr_list_df.filt$delta),]
-delta_adults_df<-rbind(head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")),], 5),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")),], 5))
-delta_adults_df$gene<-factor(delta_adults_df$gene, levels = delta_adults_df$gene)
-ggplot(data=delta_adults_df,aes(y=gene,x=delta, fill=celltype))+geom_bar(stat = "identity") + theme_classic() + scale_fill_manual(values=c("black","grey")) + xlab("delta VES [young-adult]") + ylab("") + ggtitle("Adult")
+delta_adults_df<-rbind(head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="CD8_EM")),], 5),head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="CD8_Naive")),], 5),head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="Mono_Classical")),], 5),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="CD8_EM")),], 5),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="CD8_Naive")),], 5),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Adult")&(age_corr_list_df.filt$celltype=="Mono_Classical")),], 5))
+delta_adults_df<-delta_adults_df[order(delta_adults_df$delta),]
+delta_adults_df$gene<-factor(delta_adults_df$gene, levels = delta_adults_df$gene[!duplicated(delta_adults_df$gene)])
+#delta_adults_df<-age_corr_list_df.filt[(age_corr_list_df.filt$gene %in% delta_adults_df$gene)&(age_corr_list_df.filt$age_group=="Adult"),]
+ggplot(data=delta_adults_df,aes(y=gene,x=delta))+geom_bar(stat = "identity") + theme_classic() + xlab("delta VES [young-adult]") + ylab("") + facet_wrap(vars(celltype),scales="free") + ggtitle("Adult")
 ggsave("data/output/Adult_Age_Correlations_TopGenes.pdf")
 
-delta_olds_df<-rbind(head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old")),], 5),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old")),], 5))
+delta_olds_df<-rbind(head(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old")),], 10),tail(age_corr_list_df.filt[which((age_corr_list_df.filt$ultra=="ultrastab")&(age_corr_list_df.filt$age_group=="Old")),], 10))
 delta_olds_df$gene<-factor(delta_olds_df$gene, levels = delta_olds_df$gene)
-ggplot(data=delta_olds_df,aes(y=gene,x=delta, fill=celltype))+geom_bar(stat = "identity") + theme_classic() + scale_fill_manual(values=c("black","grey")) + xlab("delta VES [young-old]") + ylab("") + ggtitle("Old")
+ggplot(data=delta_olds_df,aes(y=gene,x=delta, fill=celltype))+geom_bar(stat = "identity") + theme_classic() + scale_fill_manual(values=c("black","grey","blue")) + xlab("delta VES [young-old]") + ylab("") + ggtitle("Old")
 ggsave("data/output/Old_Age_Correlations_TopGenes.pdf")
 
 
@@ -100,9 +118,11 @@ age_corr_list_df_ed$young<-NULL
 age_corr_list_df_ed<-age_corr_list_df_ed[c("adult","age_group","gene","celltype","ultra")]
 age_corr_list_df_ed$age_group<-"Young"
 age_corr_list_df_ed<-rbind(age_corr_list_df[c("adult","age_group","gene","celltype","ultra")],age_corr_list_df_ed)
+#filter out low frequent celltypes
+age_corr_list_df_ed<-age_corr_list_df_ed[!(age_corr_list_df_ed$celltype %in% c("cDC","pDC","CD8_TEMRA","CD4_Treg","NK_CD56hiCD16lo")),]
 age_corr_list_df_ed$age_group<-factor(age_corr_list_df_ed$age_group,levels=c("Young","Adult","Old"))
 ggplot(data=age_corr_list_df_ed[(age_corr_list_df_ed$ultra=="ultrastab"),],aes(x=celltype,y=adult,fill=age_group))+geom_boxplot()+theme_bw() + geom_point(shape=1, position = position_jitterdodge(jitter.width = 0.1), alpha=0.25) + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ylab("VES [ultrastable genes]")
-ggsave("data/output/AdultOld_Age_Correlations_Boxplot.pdf",width = 10)
+ggsave("data/output/AdultOld_Age_Correlations_Boxplot.pdf",width = 10,height=5)
 ggplot(data=age_corr_list_df_ed,aes(x=celltype,y=adult,fill=age_group))+geom_violin(scale="width",draw_quantiles = c(0.25, 0.5, 0.75))+theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ylab("VES [all genes]")
-ggsave("data/output/AdultOld_Age_Correlations_Boxplot_all.pdf",width = 10)
+ggsave("data/output/AdultOld_Age_Correlations_Boxplot_all.pdf",width = 10,height=5)
 
