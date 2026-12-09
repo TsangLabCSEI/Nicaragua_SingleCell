@@ -427,7 +427,7 @@ for (i in seq(1,100)){
 	ultrastab_bin <- cut(ref_strata[intersect(ultrastab_genes,rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	ultrastab_prop <- prop.table(table(ultrastab_bin))
 
-	nonstab_prot<-sample(na.omit(rownames(df_varp)[df_varp$pVES<0.1]),length(ultrastab_prot))
+	nonstab_prot<-head(rownames(df_varp)[order(df_varp$pVES)],length(ultrastab_prot))   # the n lowest-pVES proteins (fewer than n have pVES < 0.1)
 	nonstab_bin <- cut(ref_strata[intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	nonstab_genes <- stratified_match_sample(intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm)), nonstab_bin, ultrastab_prop, total_n = length(ultrastab_genes))
 
@@ -585,7 +585,7 @@ for (celltype in c("CD8_EM","Mono_Classical","NK_CD16hi")){
 	ultrastab_bin <- cut(ref_strata[intersect(ultrastab_genes[[celltype]],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	ultrastab_prop <- prop.table(table(ultrastab_bin))
 
-	nonstab_prot<-sample(na.omit(rownames(df_varp)[df_varp$pVES<0.1]),length(ultrastab_prot))
+	nonstab_prot<-head(rownames(df_varp)[order(df_varp$pVES)],length(ultrastab_prot))   # the n lowest-pVES proteins (fewer than n have pVES < 0.1)
 	nonstab_bin <- cut(ref_strata[intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	nonstab_genes <- stratified_match_sample(intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm)), nonstab_bin, ultrastab_prop, total_n = length(ultrastab_genes[[celltype]]))
 
