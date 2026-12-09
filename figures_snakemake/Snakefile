@@ -19,6 +19,9 @@ rule all:
         "data/output/sc-C2_cluster_top40.pdf",
         "data/output/sc-C3_cluster_top40.pdf",
         "data/output/sc-C4_cluster_top40.pdf",
+        "data/output/sc-C3NK_cluster_top40.pdf",
+        "data/output/all-HSPC_cluster_top40.pdf",
+        "data/output/VES_Heatmap_sorted.pdf",
         "data/output/signature_stability_heatmap.pdf",
         "data/output/Background-stability_trend.pdf",
         "data/output/IAB-Bcell-stability_trend.pdf",
@@ -50,8 +53,12 @@ rule VES_Heatmap:
     input:
         nrchd_gene_df="data/input/paper_supplementary_tables/supp_tables_S10.csv",
         enrichment_df="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels.rds",
+        enrichment_df_fine="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_fine.rds",
         vpars="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object.rds",
+        vpars_renorm="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds",
         vpars_sort="data/input/variance_partition_results/NICA_sorted_coarse_pbulk_fsex_vpars_object.rds",
+        vpars_sort_renorm="data/input/variance_partition_results/NICA_sorted_coarse_pbulk_fsex_vpars_object_renorm.rds",
+        vpars_fine="data/input/variance_partition_results/NICA_sorted_fine_pbulk_fsex_vpars_object_renorm.rds",
         heritp="data/input/heritability/inheritability_data_pvals.csv",
         herithh="data/input/heritability/inheritability_data_777.csv"
     output:
@@ -60,8 +67,9 @@ rule VES_Heatmap:
         "data/output/sc-C2_cluster_top40.pdf",
         "data/output/sc-C3_cluster_top40.pdf",
         "data/output/sc-C4_cluster_top40.pdf",
-        "data/output/sc-C2NK_cluster_top40.pdf",
-        "data/output/all-HSPC_cluster_top40.pdf"
+        "data/output/sc-C3NK_cluster_top40.pdf",
+        "data/output/all-HSPC_cluster_top40.pdf",
+        "data/output/VES_Heatmap_sorted.pdf"
     script:
         "scripts/VES_Heatmap.R"
 
