@@ -50,7 +50,8 @@ rule all:
         "data/output/Age_and_VES_Venn.pdf",
         "data/output/Age_and_Sex_interaction.pdf",
         "data/output/VEAge_per_window.pdf",
-        "data/output/bulk_vs_sc_VES_correlation.pdf"
+        "data/output/bulk_vs_sc_VES_correlation.pdf",
+        "data/output/table_bulk_sc_age_trend_agreement.html"
 
 rule VES_Heatmap:
     input:
@@ -206,9 +207,12 @@ rule bulk_sc_correlations:
     input:
         bulk_ves="data/input/paper_supplementary_tables/supp_tables_s9.csv",
         ves_genes="data/input/gene_sets/bulk_ves_genes_new.RDS",
-        vpars="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object.rds"
+        age_gene_df_bulk="data/input/paper_supplementary_tables/supp_tables_new_s3.csv",
+        sc_gene_fit_list="data/input/linear_model_results/simplified_age_model_limma_fit_list.rds",
+        vpars="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds"
     output:
         "data/output/bulk_vs_sc_VES_correlation.pdf",
-        "data/output/bulk_vs_sc_VES_correlation_segmented.pdf"
+        "data/output/bulk_vs_sc_VES_correlation_segmented.pdf",
+        "data/output/table_bulk_sc_age_trend_agreement.html"
     script:
         "scripts/bulk_sc_agreement.R"
