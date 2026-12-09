@@ -14,7 +14,7 @@ vpars <- readRDS(snakemake@input[["vpars"]])
 ### Correlation analysis of mean expression and scVES per gene and celltype
 range01 <- function(x){(x-min(x))/(max(x)-min(x))}
 corr_list<-list()
-for (ct in names(dge)){
+for (ct in setdiff(names(dge), c("ILC","T_Platelet_bind"))){
   dge_ct<-dge[[ct]]
   df<-rowMeans(dge_ct$normalizedExpr)
   genes<-names(df)
@@ -35,7 +35,7 @@ for (ct in names(dge)){
 }
 corrs<-do.call(rbind,corr_list)
 
-ggplot(data=corrs,aes(y=scVES,x=mean_geneExpr)) + geom_point(colour="black",pch=1) + geom_density_2d(bins=25) + geom_abline(intercept = 0, slope = 1) + geom_smooth(method="lm",formula=y~x+0, se=F, lty=2, color="orange", lwd=1) + facet_wrap(vars(celltype),nrow = 5) + theme_light() + ylim(0,1.2) + stat_cor(label.x = 0.05, label.y = 1.15) + stat_regline_equation(label.x = 0.05, label.y = 1.01)
+ggplot(data=corrs,aes(y=scVES,x=mean_geneExpr)) + geom_point(colour="black",pch=1) + geom_density_2d(contour_var = "ndensity", breaks = c(0.005, 0.02, 0.05, 0.1, 0.25, 0.5, 0.75)) + geom_abline(intercept = 0, slope = 1) + geom_smooth(method="lm",formula=y~x+0, se=F, lty=2, color="orange", lwd=1) + facet_wrap(vars(celltype),ncol = 4) + theme_light() + ylim(0,1.2) + stat_cor(label.x = 0.05, label.y = 1.15) + stat_regline_equation(label.x = 0.05, label.y = 1.01)
 
-ggsave("data/output/GEX_VES_correlations.pdf")
+ggsave("data/output/GEX_VES_correlations.pdf",width=10,height=12)
 

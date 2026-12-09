@@ -145,7 +145,7 @@ rule individuals_and_UMAP:
 rule gex_correlation:
     input:
         data="data/input/pseudobulk/NICA_batch1to4_new_timepoints_cleaned_normalized.rds",
-        vpars="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object.rds"
+        vpars="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds"
     output:
         "data/output/GEX_VES_correlations.pdf"
     script:
