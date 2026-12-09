@@ -14,11 +14,12 @@ library(ggVennDiagram)
 
 set.seed(0)
 
+dge <- readRDS(snakemake@input[["dge_bulk"]])
 gene_sets<-readRDS(snakemake@input[["gene_sets"]])
 ves_genes<-readRDS(snakemake@input[["ves_genes"]])
 age_gene_df<-read.csv(snakemake@input[["age_trends"]])
 
-age_gene_df$age_mean_coeff <- apply(age_gene_df[paste0("X",seq(1,8))], 1, function(x) x[which.max(abs(x))])
+age_gene_df$age_mean_coeff <- apply(age_gene_df[paste0("X",seq(1,4))], 1, function(x) x[which.max(abs(x))])
 age_gene_df$age_trend<-"Age-increasing"
 age_gene_df$age_trend[age_gene_df$age_mean_coeff<0]<-"Age-decreasing"
 age_corr_genes<-age_gene_df$gene[(age_gene_df$adj.P.Val<=0.05)]
@@ -43,23 +44,31 @@ df_up_dwn<-table(age_gene_df$age_trend[age_gene_df$gene %in% ves_age_corr_overla
 ggplot(melt(df_up_dwn),aes(x=Var1,y=value,fill=Var1))+geom_bar(stat = "identity")+theme_bw()+ylab("Leading-edge, persistent VES genes")+ theme(legend.position = "none") +xlab("")
 ggsave("data/output/Age_and_VES_bars.pdf")
 
-bg <- unique(c(unique(as.vector(unlist(gene_sets$reactome))),unique(as.vector(unlist(gene_sets$go.bp))),unique(as.vector(unlist(gene_sets$kegg))),unique(as.vector(unlist(gene_sets$btms))),unique(age_gene_df$gene)))
+bg <- unique(c(unique(as.vector(unlist(gene_sets$reactome))),unique(as.vector(unlist(gene_sets$go.bp))),unique(as.vector(unlist(gene_sets$kegg))),unique(as.vector(unlist(gene_sets$btms))),as.vector(unlist(ves_age_corr_overlap))))
+bg <- intersect(bg,rownames(dge$counts))
+
+gene_set_list<-list()
+for (p in names(gene_sets)){
+	for (pp in names(gene_sets[[p]])){
+		gene_set_list[[paste0(p,"_",pp)]]<-gene_sets[[p]][[pp]]
+	}
+}
 
 enrichment_list<-list()
 for (gs in c("Age-increasing","Age-decreasing")){
-  for (p in names(gene_sets)){
+  #for (p in names(gene_sets)){
   # 2. Run Overrepresentation Analysis
   fg<-ves_age_corr_overlap[[gs]]
-  enrichment_list[[paste0(gs,"_",p)]]<-fora(pathways = gene_sets[[p]], genes = fg, universe = bg)
-  enrichment_list[[paste0(gs,"_",p)]]<-enrichment_list[[paste0(gs,"_",p)]][enrichment_list[[paste0(gs,"_",p)]]$padj<=0.05]
-  enrichment_list[[paste0(gs,"_",p)]]$gene_set<-gs
-  enrichment_list[[paste0(gs,"_",p)]]$pway<-p
-  }
+  enrichment_list[[paste0(gs,"_")]]<-fora(pathways = gene_set_list, genes = fg, universe = bg)
+  enrichment_list[[paste0(gs,"_")]]<-enrichment_list[[paste0(gs,"_")]][enrichment_list[[paste0(gs,"_")]]$padj<=0.05]
+  enrichment_list[[paste0(gs,"_")]]$gene_set<-gs
+  #enrichment_list[[paste0(gs,"_",p)]]$pway<-p
+  #}
 }
 
 enrichment_df<-do.call(rbind,enrichment_list)
 enrichment_df$nlog_pval<-(-log10(enrichment_df$pval))
-enrichment_df<-enrichment_df[enrichment_df$padj<=0.01,]
+enrichment_df<-enrichment_df[enrichment_df$padj<=0.05,]
 #enrichment_df[,str_detect(enrichment_df$gene_set,"persist")]
 
 ggplot(enrichment_df, aes(x = gene_set, y = pathway)) +
@@ -69,7 +78,7 @@ ggplot(enrichment_df, aes(x = gene_set, y = pathway)) +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1)) +
   ggtitle("Genesets that change with age and are persistent in VES")
 
-ggsave("data/output/Age_and_VES_Pathways.pdf")
+ggsave("data/output/Age_and_VES_Pathways.pdf", height = 16, width = 16)
 
 
 ### Age * Sex interactions
@@ -131,11 +140,11 @@ ggsave("data/output/Age_and_Sex_interaction.pdf")
 age_gene_df<-read.csv(snakemake@input[["bulk_vea"]])                                                                    
 
 summ <- summ_list$age_div_subj_age_gender_resid
-age_corr_genes<-age_gene_df$Gene[age_gene_df$Age.months>=0.25]
+age_corr_genes<-age_gene_df$Gene[age_gene_df$Age.months>=0.05]
 summ <- summ[summ$gene %in% age_corr_genes,]
 summ_agg<-summ %>% group_by(window_number) %>% summarize(mean_vea=mean(mean_vexp),var_vea=var(mean_vexp),quantile(mean_vexp,0.75))
 colnames(summ_agg)<-c("window_number","mean_vea","var_vea","upper_quantile")
 
-ggplot(summ,aes(x=window_number,mean_vexp,group=window_number))+geom_boxplot()+geom_hline(yintercept = 0.012,linetype = "dashed",color="red")+geom_signif(comparisons = list(c(1,3), c(1,7), c(1,12)),y_position = c(0.1, 0.105, 0.11),map_signif_level = TRUE, textsize = 4)+theme_bw()+ggtitle("Variance-explained by age per sliding age-window")+ylab("VE-Age")
+ggplot(summ,aes(x=window_number,mean_vexp,group=window_number))+geom_boxplot()+geom_hline(yintercept = 0.025,linetype = "dashed",color="red")+geom_signif(comparisons = list(c(1,2), c(2,7), c(1,11)),y_position = c(0.3425, 0.355, 0.3675),map_signif_level = TRUE, textsize = 4)+theme_bw()+ggtitle("Variance-explained by age per sliding age-window")+ylab("VE-Age")
 ggsave("data/output/VEAge_per_window.pdf")
 

@@ -189,6 +189,7 @@ rule snapshot_correlations:
 
 rule age_interactions:
     input:
+        dge_bulk="data/input/pseudobulk/NICAbulk_dgelist.rds",
         gene_sets="data/input/gene_sets/combined_gene_sets.RDS",
         age_trends="data/input/paper_supplementary_tables/supp_tables_new_s3.csv",
         ves_genes="data/input/gene_sets/bulk_ves_genes_new.RDS",
