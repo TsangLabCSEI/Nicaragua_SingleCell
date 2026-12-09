@@ -44,6 +44,7 @@ rule all:
         "data/output/snapshot_EUCLIDS_corr.pdf",
         "data/output/T1D_Finnish_control_cohort.pdf",
         "data/output/T1D_Finnish_control_cohort_VESviolin.pdf",
+        "data/output/T1D_Finnish_control_cohort_VES_correlation_main.pdf",
         "data/output/T1D_Finnish_control_cohort_VES.pdf",
         "data/output/T1D_Finnish_control_cohort_AgeTrajectories.pdf",
         "data/output/Age_and_VES_Venn.pdf",
@@ -172,12 +173,18 @@ rule snapshot_correlations:
         vpars="data/input/paper_supplementary_tables/supp_tables_s9.csv",
         euclids="data/input/external/E-MTAB-12793_Normalised_counts_uploaded_genesymbols.csv",
         euclids_meta="data/input/external/E-MTAB-12793.sdrf.txt",
-        agetraj="data/input/paper_supplementary_tables/supp_tables_S6.csv"
+        agetraj="data/input/paper_supplementary_tables/supp_tables_S6.csv",
+        bulk_anova="data/input/linear_model_results/bulk_limma_fit_no_subj_elspline_4knot_toptab_anova.csv"
     output:
         "data/output/snapshot_NICAage6_corr.pdf",
-        "data/output/snapshot_EUCLIDS_corr.pdf"
+        "data/output/snapshot_EUCLIDS_corr.pdf",
+        "data/output/T1D_Finnish_control_cohort.pdf",
+        "data/output/T1D_Finnish_control_cohort_VESviolin.pdf",
+        "data/output/T1D_Finnish_control_cohort_VES_correlation_main.pdf",
+        "data/output/T1D_Finnish_control_cohort_VES.pdf",
+        "data/output/T1D_Finnish_control_cohort_AgeTrajectories.pdf"
     script:
-        "scripts/snapshot_correlations.R"
+        "scripts/cross_population_generalizability.R"
 
 
 rule age_interactions:

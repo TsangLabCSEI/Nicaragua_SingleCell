@@ -134,7 +134,7 @@ exprs_data_flt<-exprs_mat[,rownames(pheno_data_short)]
 pheno_data_short_plt<-pheno_data_short
 pheno_data_short_plt$age.years<-pheno_data_short_plt$`age at sample (months):ch1`/12
 ggplot(pheno_data_short_plt,aes(x=age.years,y=sample_name,color=`gender:ch1`))+geom_point()+theme_bw()+scale_x_continuous(breaks = seq(1,20,2))+theme(legend.title = element_blank())
-ggsave("data/output/T1D_Finnish_control_cohort.pdf")
+ggsave("data/output/T1D_Finnish_control_cohort.pdf",width=6,height=6)
 
 fit_gene_wise <- function(dge){
   data<-dge[c("GEX","Sex","Age","Subject")]
@@ -159,8 +159,10 @@ df_varp<-as.data.frame(df_varp)
 df_varp$Gene<-rownames(df_varp)
 
 df_varp_mltd<-reshape2::melt(df_varp)
-ggplot(df_varp_mltd,aes(x=variable,y=value,fill=variable))+geom_violin(scale = "width")+theme_bw()
-ggsave("data/output/T1D_Finnish_control_cohort_VESviolin.pdf")
+df_varp_mltd$variable<-factor(df_varp_mltd$variable,levels=c("Subject","Age","Sex","Residuals"))
+
+ggplot(df_varp_mltd,aes(x=variable,y=value,fill=variable))+geom_violin(scale = "width")+ scale_fill_manual(values=c("#F8766D","#619CFF","#00BA38","white"))+theme_bw()
+ggsave("data/output/T1D_Finnish_control_cohort_VESviolin.pdf",width=5,height=5)
 
 
 bulkVES <- read.csv(snakemake@input[["vpars"]])
@@ -169,15 +171,29 @@ genes<-intersect(bulkVES$Gene,rownames(df_varp))
 bulkVES<-bulkVES[genes,]
 df_varp<-df_varp[genes,]
 df_varp_mltd<-reshape2::melt(df_varp)
-df_varp$Subject.NICA<-bulkVES$Subject.ID
-ggplot(df_varp,aes(x=Subject,y=Subject.NICA,label=Gene))+geom_point()+geom_abline(intercept = 0, slope = 1, color="blue", lwd=1) + geom_label_repel(data=df_varp[(df_varp$Subject>0.6)&(df_varp$Subject.NICA>0.6),],max.overlaps = 100)+geom_density_2d(bins=100)+ theme_bw()+stat_cor(method = "spearman")
-ggsave("data/output/T1D_Finnish_control_cohort_VES.pdf")
+df_varp$VES.NICA<-bulkVES$Subject.ID
+df_varp$VES.FINN<-df_varp$Subject
+
+ggplot(df_varp,aes(y=VES.FINN,x=VES.NICA))+geom_point(alpha = .1)+geom_abline(intercept = 0, slope = 1, color="blue", lwd=1)+
+	geom_density2d()+geom_smooth()+theme_classic()+stat_cor(method = "spearman", color = "black", geom = "label")+ylim(0,1)
+ggsave("data/output/T1D_Finnish_control_cohort_VES_correlation_main.pdf",width=3.5,height=3.5)
+
+df_varp$VES_level<-"VES < 0.1"
+df_varp$VES_level[df_varp$VES.FINN>0.1]<-"0.1 < VES <= 0.25"
+df_varp$VES_level[df_varp$VES.FINN>0.25]<-"0.25 < VES <= 0.5"
+df_varp$VES_level[df_varp$VES.FINN>0.5]<-"VES > 0.5"
+
+ggplot(df_varp,aes(x=VES.FINN,y=VES.NICA,label=Gene,colour=VES_level))+geom_point()+geom_abline(intercept = 0, slope = 1, color="blue", lwd=1) + geom_label_repel(data=df_varp[(df_varp$VES.FINN>0.7)&(df_varp$VES.NICA>0.7),],max.overlaps = 100)+ theme_bw()+stat_cor(method = "spearman")+ylim(0,1.2)
+ggsave("data/output/T1D_Finnish_control_cohort_VES.pdf",width=7,height=7)
 
 
 ### Finnish linear model
-inf_marker<-c("ADAR","IP6K2","PML","DDX58","IRF7","PSMB8","DDX60","IRF9","RSAD2","EIF2AK2","ISG15","SOCS1","EIF4A3","ISG20","SP100","HERC5","KPNA2","STAT1","IFI27","MT2A","STAT2","IFI35","MX1","TAP1","IFI6","MX2","TRIM21","IFIH1","OAS1","TRIM22","IFIT1","OAS2","TRIM38","IFIT2","OAS3","TRIM5","IFIT3","OASL","UBE2L6","IFITM1","PARP9","USP18","IFITM3","PLSCR1","XAF1")
+#inf_marker<-c("ADAR","IP6K2","PML","DDX58","IRF7","PSMB8","DDX60","IRF9","RSAD2","EIF2AK2","ISG15","SOCS1","EIF4A3","ISG20","SP100","HERC5","KPNA2","STAT1","IFI27","MT2A","STAT2","IFI35","MX1","TAP1","IFI6","MX2","TRIM21","IFIH1","OAS1","TRIM22","IFIT1","OAS2","TRIM38","IFIT2","OAS3","TRIM5","IFIT3","OASL","UBE2L6","IFITM1","PARP9","USP18","IFITM3","PLSCR1","XAF1")
+#strd_marker<-c("ABCA2","NEFL","ABCA3","NR3C2","ABHD2","PTAFR","BCL2","PTCH1","CATSPER1","PTGER2","DEFA3","RARG","EEF2","RORA","FBXO32","RORC","KLF9","RXRA","MBD4","SGK1","MBP","SPP1","NCOA4","WNT7A")
+inf_marker<-c("SOCS3","IRF8","CIITA","OAS1","IRF7","XAF1","OAS2","TRIM25","USP18","TRIM38","RSAD2","MX1","IRF4","EIF2AK2","HERC5","DDX58","SP100","TRIM22","KPNA2","IFI35","IFIT1","STAT2","OAS3","PTPN1","IFITM3","ADAR","IFITM1","IFI6","HLA-DQA1","ISG15","ISG20","FLNB","FCGR1B","MX2","NUP88","CAMK2D","IFIT3","SAMHD1","PML","IRF9","CD44","TRIM5","IFIT2","GBP4","FCGR1A","SOCS1","GBP1","KPNB1","OASL","MT2A","UBE2L6","STAT1","IRF2","IP6K2","PSMB8","BST2","NUP160","TRIM21","IRF1","PTPN2","EIF4A3","JAK2","IFNAR1","IFI27","IFI30","PRKCD","EIF4G2","GBP2","SHMT2","GCH1","CCL2","NUB1","KYNU","CALCOCO2","PLSCR1","PARP9","DDX60","IFIH1","TAP1")
+strd_marker<-c("PTGER2","CCL5","PTCH1","NR3C2","FBXO32","ABCA3","AKR1C3","MBP","RORA","ABHD2","NEFL","RGS9","ABCA2","RORC","KLF9","NCOA1","PAM","ATP1A3","PDGFB","WNT7A","CASP8","PTGER4","TXNIP","PTAFR","CALM1","PTGS2","SOCS2","ATP1A1","GSTM3","NR1D2")
 
-strd_marker<-c("ABCA2","NEFL","ABCA3","NR3C2","ABHD2","PTAFR","BCL2","PTCH1","CATSPER1","PTGER2","DEFA3","RARG","EEF2","RORA","FBXO32","RORC","KLF9","RXRA","MBD4","SGK1","MBP","SPP1","NCOA4","WNT7A")
+
 
 cluster_gene_df<-ageTraj #read.csv("/home/lb2336/project/NICA/supp_tables_S6.csv")
 c1_markers<-cluster_gene_df[which(cluster_gene_df$Cluster==1),]$Gene
@@ -191,16 +207,17 @@ c8_markers<-cluster_gene_df[which(cluster_gene_df$Cluster==8),]$Gene
 
 #create list of cluster genesets
 genesetl<-list()
-genesetl[["C1: Bcells,\n lymphocyte activation"]]<-c1_markers
-genesetl[["C2: tRNA processing,\n hydrogen peroxide,\n hemoglobin,translation"]]<-c2_markers
-genesetl[["C3: Steroid hormones,\n leukocyte adhesion"]]<-c3_markers
-genesetl[["C3: Steroid hormone-specific"]]<-strd_marker
-genesetl[["C4: Ox.reductase activity"]]<-c4_markers
-genesetl[["C5: Cell cycle,division,\n interferon response"]]<-c5_markers
-genesetl[["C5: Interferon-specific"]]<-inf_marker
-genesetl[["C6: Adhesion, proliferation,\n cytoskeleton"]]<-c6_markers
-genesetl[["C7: Integrins, hormones"]]<-c7_markers
-genesetl[["C8: Ig heavy and light chain,\n B cells, cell cycle"]]<-c8_markers
+genesetl[["C1: tRNA processing,\n translation"]]<-c1_markers
+genesetl[["C2: Small GTPase signaling"]]<-c2_markers
+genesetl[["C3: Cell cycle, complement,\n interferon"]]<-c3_markers
+genesetl[["C3: Interferon-specific"]]<-inf_marker
+genesetl[["C4: Steroid hormone-specific"]]<-strd_marker
+genesetl[["C4: Leukocyte adhesion \n/ activation, Steroid hormones"]]<-c4_markers
+genesetl[["C5: Translation, metabolism"]]<-c5_markers
+genesetl[["C6: NKcells,MAPK cascade \nregulation"]]<-c6_markers
+genesetl[["C7: Bcells, Antigen processing \n/ presentation"]]<-c7_markers
+genesetl[["C8: Heat / Stress Response"]]<-c8_markers
+
 
 df_meta<-pheno_data_short
 colnames(df_meta)<-c("Age.months","Sex","file","subject","rep")
@@ -214,7 +231,17 @@ set.seed(1)
 fgseaRes <- fgsea(pathways = genesetl, stats = fc, minSize=15)
 fgseaRes$nlog_pval <- -log10(fgseaRes$padj)
 fgsea_dat <- fgseaRes
-fgsea_dat$cohort<-"Bulk.FINN"
+fgsea_dat$cohort<-"Finland"
+
+bulk_fit<-read.csv(snakemake@input[["bulk_anova"]])
+fc <- -log10(bulk_fit$adj.P.Val) * sign(rowMeans(bulk_fit[c("X1","X2","X3","X4")]))
+names(fc) <- bulk_fit$gene
+set.seed(1)
+fgseaRes <- fgsea(pathways = genesetl, stats = fc, minSize=15)
+fgseaRes$nlog_pval <- -log10(fgseaRes$padj)
+fgseaRes$cohort<-"Nicaragua"
+
+fgsea_dat<-rbind(fgsea_dat,fgseaRes)
 fgsea_dat %>%
   ggplot(aes(x = cohort, y = pathway)) +
   geom_point(aes(size = -log10(padj), color = NES, shape = padj < .05)) +
@@ -225,4 +252,4 @@ fgsea_dat %>%
   theme_bw() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
 
-ggsave("data/output/T1D_Finnish_control_cohort_AgeTrajectories.pdf")
+ggsave("data/output/T1D_Finnish_control_cohort_AgeTrajectories.pdf",width=4.5,height=5.5)
