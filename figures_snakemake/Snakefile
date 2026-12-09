@@ -40,6 +40,22 @@ rule all:
         "data/output/proteomics_variance_partition.pdf",
         "data/output/proteomics_variance_partition_genes.pdf",
         "data/output/proteomics_science_correlation.pdf",
+        "data/output/proteomics_cohort_overview_CMV.pdf",
+        "data/output/proteomics_age_associated_proteins.pdf",
+        "data/output/proteomics_variance_partition_allcovar.pdf",
+        "data/output/proteomics_pVES_CIs.pdf",
+        "data/output/proteomics_science_correlation_TLR3.pdf",
+        "data/output/proteomics_science_correlation_IL6.pdf",
+        "data/output/proteomics_science_correlation_MPO.pdf",
+        "data/output/proteomics_heritability.pdf",
+        "data/output/proteomics_blk_gex_correlation.pdf",
+        "data/output/proteomics_blk_gex_correlation_CD200-FCGR2C.pdf",
+        "data/output/proteomics_blk_gex_correlation_CCL16-DEFA3.pdf",
+        "data/output/proteomics_blksc_gex_correlation_assessment.pdf",
+        "data/output/proteomics_scMono_gex_correlation.pdf",
+        "data/output/proteomics_scMono_gex_correlation_OSCAR-VSTM1.pdf",
+        "data/output/proteomics_scCD8EM_gex_correlation.pdf",
+        "data/output/proteomics_scCD8EM_gex_correlation_IL12B-CD7.pdf",
         "data/output/snapshot_NICAage6_corr.pdf",
         "data/output/snapshot_EUCLIDS_corr.pdf",
         "data/output/T1D_Finnish_control_cohort.pdf",
@@ -73,7 +89,8 @@ rule VES_Heatmap:
         "data/output/sc-C4_cluster_top40.pdf",
         "data/output/sc-C3NK_cluster_top40.pdf",
         "data/output/all-HSPC_cluster_top40.pdf",
-        "data/output/VES_Heatmap_sorted.pdf"
+        "data/output/VES_Heatmap_sorted.pdf",
+        ultrastab_sc="data/output/age_subject_variance_ultrastab_sc.RDS"
     script:
         "scripts/VES_Heatmap.R"
 
@@ -155,16 +172,36 @@ rule proteomics:
     input:
         RQ_data="data/input/proteomics/P-001155_Yale_Inflammation_Panel_RQ_plate1and2.csv",
         AQ_data="data/input/proteomics/P-001155_Yale_Inflammation_Panel_AQ_plate1and2.csv",
-        meta_data="data/input/proteomics/NICA_metadata_new.csv",
+        meta_data="data/input/proteomics/NICA_metadata_new_year_drawn.csv",
         tech_data="data/input/proteomics/P-001155_Yale_Inflammation_Panel_TechMeta_plate1and2.csv",
         science_data="data/input/proteomics/science.adx2678_data_s3.csv",
         science_age_data="data/input/proteomics/science.adx2678_data_s3_fixed.csv",
-        supp9_data="data/input/paper_supplementary_tables/supp_tables_s9.csv"
+        supp9_data="data/input/paper_supplementary_tables/supp_tables_s9.csv",
+        bulk="data/input/pseudobulk/NICAbulk_dgelist.rds",
+        sc="data/input/pseudobulk/NICA_batch1to4_new_timepoints_cleaned_normalized.rds",
+        sc_stab_genes="data/output/age_subject_variance_ultrastab_sc.RDS",
+        prot_herit="data/input/proteomics/drouard2025_twin_heritability_proteomics.csv"
     output:
         "data/output/proteomics_cohort_overview.pdf",
         "data/output/proteomics_variance_partition.pdf",
         "data/output/proteomics_variance_partition_genes.pdf",
-        "data/output/proteomics_science_correlation.pdf"
+        "data/output/proteomics_science_correlation.pdf",
+        "data/output/proteomics_cohort_overview_CMV.pdf",
+        "data/output/proteomics_age_associated_proteins.pdf",
+        "data/output/proteomics_variance_partition_allcovar.pdf",
+        "data/output/proteomics_pVES_CIs.pdf",
+        "data/output/proteomics_science_correlation_TLR3.pdf",
+        "data/output/proteomics_science_correlation_IL6.pdf",
+        "data/output/proteomics_science_correlation_MPO.pdf",
+        "data/output/proteomics_heritability.pdf",
+        "data/output/proteomics_blk_gex_correlation.pdf",
+        "data/output/proteomics_blk_gex_correlation_CD200-FCGR2C.pdf",
+        "data/output/proteomics_blk_gex_correlation_CCL16-DEFA3.pdf",
+        "data/output/proteomics_blksc_gex_correlation_assessment.pdf",
+        "data/output/proteomics_scMono_gex_correlation.pdf",
+        "data/output/proteomics_scMono_gex_correlation_OSCAR-VSTM1.pdf",
+        "data/output/proteomics_scCD8EM_gex_correlation.pdf",
+        "data/output/proteomics_scCD8EM_gex_correlation_IL12B-CD7.pdf"
     script:
         "scripts/nulisa_proteomics.R"
 
