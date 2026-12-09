@@ -5,14 +5,16 @@ rule all:
     input:
         "data/output/UMAP.pdf",
         "data/output/individuals.pdf",
-        "data/output/C3_STRD_AgeTrend.pdf",
-        "data/output/C5_INF_AgeTrend.pdf",
+        "data/output/C4_STRD_AgeTrend.pdf",
+        "data/output/C3_INF_AgeTrend.pdf",
+        "data/output/sc_age_gene_set_enrichment_bulk_trends.pdf",
         "data/output/sc_age_gene_set_enrichment_selected.pdf",
         "data/output/limma_fgsea_bubble_celltype_unspecific.pdf",
         "data/output/limma_fgsea_bubble_celltype_specific.pdf",
         "data/output/sc_FGCR_genes_age_trajectory.pdf",
         "data/output/sc_AntigenPresentation_genes_age_trajectory.pdf",
         "data/output/sc_TLR_genes_age_trajectory.pdf",
+        "data/output/sc_CMPL_genes_age_trajectory.pdf",
         "data/output/sc_CellCycle_genes_age_trajectory.pdf",
         "data/output/VES_Heatmap.pdf",
         "data/output/sc-C1_cluster_top40.pdf",
@@ -97,16 +99,20 @@ rule Age_trends_and_enrichments:
         all_tts="data/input/linear_model_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_spline.rds",
         dge="data/input/pseudobulk/NICA_batch1to4_new_timepoints_cleaned_normalized.rds",
         fgsea_simpl="data/input/linear_model_results/NICA_batch1to4_new_timepoints_limma_fgsea_simplified_age_results.rds",
-        fgsea_simpl_fitl="data/input/linear_model_results/simplified_age_model_limma_fit_list.rds"
+        fgsea_simpl_fitl="data/input/linear_model_results/simplified_age_model_limma_fit_list.rds",
+        fgsea_simpl_srt="data/input/linear_model_results/NICA_sorted_coarse_pbulk_limma_fgsea_simplified_age_results.rds",
+        bulk_anova="data/input/linear_model_results/bulk_limma_fit_no_subj_elspline_4knot_toptab_anova.csv"
     output:
-        "data/output/C3_STRD_AgeTrend.pdf",
-        "data/output/C5_INF_AgeTrend.pdf",
+        "data/output/C4_STRD_AgeTrend.pdf",
+        "data/output/C3_INF_AgeTrend.pdf",
+        "data/output/sc_age_gene_set_enrichment_bulk_trends.pdf",
         "data/output/sc_age_gene_set_enrichment_selected.pdf",
         "data/output/limma_fgsea_bubble_celltype_unspecific.pdf",
         "data/output/limma_fgsea_bubble_celltype_specific.pdf",
         "data/output/sc_FGCR_genes_age_trajectory.pdf",
         "data/output/sc_AntigenPresentation_genes_age_trajectory.pdf",
         "data/output/sc_TLR_genes_age_trajectory.pdf",
+        "data/output/sc_CMPL_genes_age_trajectory.pdf",
         "data/output/sc_CellCycle_genes_age_trajectory.pdf"
     script:
         "scripts/Age_trends_and_enrichments.R"
