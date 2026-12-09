@@ -193,7 +193,7 @@ rule age_interactions:
         gene_sets="data/input/gene_sets/combined_gene_sets.RDS",
         age_trends="data/input/paper_supplementary_tables/supp_tables_new_s3.csv",
         ves_genes="data/input/gene_sets/bulk_ves_genes_new.RDS",
-        bulk_windowed_analysis="data/input/external/bootstrap_summary_dat_list.rds",
+        bulk_windowed_analysis="data/input/external/window_summary_list.rds",
         bulk_vea="data/input/paper_supplementary_tables/supp_tables_s9.csv"
     output:
         "data/output/Age_and_VES_Venn.pdf",
