@@ -1,5 +1,5 @@
 configfile: "config.yaml"
-singularity: "file:///gpfs/gibbs/pi/csei/users/lb2336/r_scripts/envs/Nicaragua/nicaragua.sif" 
+singularity: "file:///gpfs/gibbs/pi/csei/Analysis_InProgress/lb2336/r_scripts/envs/Nicaragua/nicaragua.sif" 
 
 rule all:    
     input:
