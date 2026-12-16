@@ -426,10 +426,15 @@ for (i in seq(1,100)){
 
 	ultrastab_bin <- cut(ref_strata[intersect(ultrastab_genes,rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	ultrastab_prop <- prop.table(table(ultrastab_bin))
+	ultrastab_genes<-sample(ultrastab_genes,500)
 
-	nonstab_prot<-head(rownames(df_varp)[order(df_varp$pVES)],length(ultrastab_prot))   # the n lowest-pVES proteins (fewer than n have pVES < 0.1)
+	#nonstab_prot<-sample(na.omit(rownames(df_varp)[df_varp$pVES<0.1]),length(ultrastab_prot))
+	nonstab_prot<-head(rownames(df_varp)[order(df_varp$pVES)],length(ultrastab_prot))
 	nonstab_bin <- cut(ref_strata[intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	nonstab_genes <- stratified_match_sample(intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm)), nonstab_bin, ultrastab_prop, total_n = length(ultrastab_genes))
+
+	ultrastab_prot<-sample(ultrastab_prot,30)
+	nonstab_prot<-sample(nonstab_prot,30)
 
 	random_prot<-sample(na.omit(rownames(df_varp)),length(ultrastab_prot))
 	random_bin <- cut(ref_strata[intersect(bulkVES$Gene,rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
@@ -460,6 +465,7 @@ for (i in seq(1,100)){
 	corrs_lowVES <- corrs_lowVES %>% group_by(Var2) %>% slice_max(value,n=1)
 
 	corrs<-rbind(corrs_highVES,corrs_lowVES,corrs_R_R)
+	corrs$iter<-i
 	corr_list[[i]]<-corrs
 }
 corrs_bulk<-do.call(rbind,corr_list)
@@ -471,8 +477,12 @@ print("bulk")
 #ggsave("data/output/proteomics_bulk_gex_correlation_assessment.pdf")
 
 
-corrs_nd<-corrs_bulk[!duplicated(corrs_bulk),]
-corrs_nd<-corrs_nd[corrs_nd$group=="HighVES-pairs",]
+# best-matching high-pVES protein per high-VES gene, from the full sets (not the subsampled draws)
+ultrastab_prot_all<-as.vector(na.omit(rownames(df_varp)[df_varp$pVES>=0.5]))
+ultrastab_genes_all<-intersect(bulkVES$Gene[bulkVES$Subject.ID>0.5],rownames(dge_cpm))
+corrs_nd<-reshape2::melt(cor(dfm_wide[,ultrastab_prot_all],t(dge_cpm[ultrastab_genes_all,]),method = "spearman"))
+corrs_nd$value<-abs(corrs_nd$value)
+corrs_nd<-corrs_nd %>% group_by(Var2) %>% slice_max(value,n=1) %>% ungroup()
 corrs_nd<-corrs_nd[order(corrs_nd$value,decreasing = T),]
 top_prots<-unique(head(corrs_nd$Var1,50))
 top_genes<-unique(head(corrs_nd$Var2,50))
@@ -572,31 +582,35 @@ for (celltype in c("CD8_EM","Mono_Classical","NK_CD16hi")){
 	bin_labels <- c("vlow","low", "mid", "high","vhigh","vvhigh")
 	ref_strata<-rowMeans(dge_cpm)
 
-	ultrastab_genes<-list()
 	if (celltype=="B_Mem"){
-	ultrastab_genes[[celltype]]<-ultrastab_genes_sc$`csC2-B_Mem`
+	ultrastab_gene_pool<-ultrastab_genes_sc$`csC2-B_Mem`
 	} else if (celltype=="Mono_Classical"){
-	ultrastab_genes[[celltype]]<-ultrastab_genes_sc$`csC1-Mono`
+	ultrastab_gene_pool<-ultrastab_genes_sc$`csC1-Mono`
 	} else if (celltype=="CD8_EM"){
-	ultrastab_genes[[celltype]]<-ultrastab_genes_sc$`csC3-CD8_EM`
+	ultrastab_gene_pool<-ultrastab_genes_sc$`csC3-CD8_EM`
 	} else if (celltype=="NK_CD16hi"){
-	ultrastab_genes[[celltype]]<-ultrastab_genes_sc$`csC3-NK`
+	ultrastab_gene_pool<-ultrastab_genes_sc$`csC3-NK`
 	}
-	ultrastab_bin <- cut(ref_strata[intersect(ultrastab_genes[[celltype]],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
+	ultrastab_bin <- cut(ref_strata[intersect(ultrastab_gene_pool,rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
 	ultrastab_prop <- prop.table(table(ultrastab_bin))
+	ultrastab_genes<-sample(ultrastab_gene_pool,20)
 
+	#nonstab_prot<-sample(na.omit(rownames(df_varp)[df_varp$pVES<0.1]),length(ultrastab_prot))
 	nonstab_prot<-head(rownames(df_varp)[order(df_varp$pVES)],length(ultrastab_prot))   # the n lowest-pVES proteins (fewer than n have pVES < 0.1)
 	nonstab_bin <- cut(ref_strata[intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
-	nonstab_genes <- stratified_match_sample(intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm)), nonstab_bin, ultrastab_prop, total_n = length(ultrastab_genes[[celltype]]))
+	nonstab_genes <- stratified_match_sample(intersect(bulkVES$Gene[bulkVES$Subject.ID<0.1],rownames(dge_cpm)), nonstab_bin, ultrastab_prop, total_n = length(ultrastab_genes))
+
+	ultrastab_prot<-sample(ultrastab_prot,30)
+	nonstab_prot<-sample(nonstab_prot,30)
 
 	random_prot<-sample(na.omit(rownames(df_varp)),length(ultrastab_prot))
 	random_bin <- cut(ref_strata[intersect(bulkVES$Gene,rownames(dge_cpm))], breaks = breaks, labels = bin_labels)
-	random_genes <- stratified_match_sample(intersect(bulkVES$Gene,rownames(dge_cpm)), random_bin, ultrastab_prop, total_n = length(ultrastab_genes[[celltype]]))
+	random_genes <- stratified_match_sample(intersect(bulkVES$Gene,rownames(dge_cpm)), random_bin, ultrastab_prop, total_n = length(ultrastab_genes))
 
 	dfm_wide_filt<-dfm_wide[,ultrastab_prot]
-	dge_cpm_filt<-dge_cpm[intersect(ultrastab_genes[[celltype]],rownames(dge_cpm)),]
-	dge_list[[celltype]]<-dge_cpm_filt
-	dfm_list[[celltype]]<-dfm_wide_filt
+	dge_cpm_filt<-dge_cpm[intersect(ultrastab_genes,rownames(dge_cpm)),]
+	dge_list[[celltype]]<-dge_cpm[intersect(ultrastab_gene_pool,rownames(dge_cpm)),]
+	dfm_list[[celltype]]<-dfm_wide[,as.vector(na.omit(rownames(df_varp)[df_varp$pVES>=0.5]))]
 	corrmat<-cor(dfm_wide_filt,t(dge_cpm_filt),method = "spearman")
 	corrs_highVES<-reshape2::melt(corrmat)
 	corrs_highVES$value<-abs(corrs_highVES$value)
@@ -620,6 +634,7 @@ for (celltype in c("CD8_EM","Mono_Classical","NK_CD16hi")){
 	corrs_lowVES <- corrs_lowVES %>% group_by(Var2) %>% slice_max(value,n=1)
 
 	corrs<-rbind(corrs_highVES,corrs_lowVES,corrs_R_R)
+	corrs$iter<-i
 	corr_list[[i]]<-corrs
    }
    corrs<-do.call(rbind,corr_list)
@@ -629,8 +644,42 @@ for (celltype in c("CD8_EM","Mono_Classical","NK_CD16hi")){
 corrs<-do.call(rbind,corr_list_II)
 corrs<-rbind(corrs,corrs_bulk)
 
-ggplot(corrs,aes(x=group,y=value))+geom_boxplot()+ stat_compare_means(comparisons = list(c("HighVES-pairs","Random-pairs"),c("HighVES-pairs","LowVES-pairs")),label = "p.signif")+theme_bw()+theme(axis.text.x = element_text(angle = 30, hjust = 1))+ylim(0,1)+ylab("Expression-Proteom Correlation")+facet_wrap(vars(celltype))
+### Subsampling robustness per layer (bulk and each cell type)
+# All three groups are redrawn in every iteration, so each iteration gives one median per group.
+# Per iteration: difference high - low and high - random; summarised as median, 2.5-97.5% interval
+# and the share of iterations where high > other. This is a robustness measure, not a p-value.
+iter_medians <- corrs %>%
+	group_by(celltype, group, iter) %>%
+	summarise(med = median(value), .groups = "drop") %>%
+	pivot_wider(names_from = group, values_from = med) %>%
+	mutate(d_low = `HighVES-pairs` - `LowVES-pairs`,
+	       d_random = `HighVES-pairs` - `Random-pairs`)
+
+resampling_summary <- iter_medians %>%
+	group_by(celltype) %>%
+	summarise(
+		n_draws = n(),
+		high_median = median(`HighVES-pairs`),
+		diff_low = median(d_low), diff_low_lo = quantile(d_low, 0.025), diff_low_hi = quantile(d_low, 0.975),
+		frac_high_gt_low = mean(d_low > 0),
+		diff_random = median(d_random), diff_random_lo = quantile(d_random, 0.025), diff_random_hi = quantile(d_random, 0.975),
+		frac_high_gt_random = mean(d_random > 0),
+		.groups = "drop")
+print(resampling_summary)
+write.csv(resampling_summary, "data/output/proteomics_blksc_gex_correlation_resampling_test.csv", row.names = FALSE)
+
+labs_df <- resampling_summary %>%
+	mutate(label = sprintf("diff vs random: %.2f [%.2f, %.2f]\ndiff vs low: %.2f [%.2f, %.2f]",
+	                       diff_random, diff_random_lo, diff_random_hi, diff_low, diff_low_lo, diff_low_hi))
+
+ggplot(corrs,aes(x=group,y=value))+geom_boxplot()+
+	geom_text(data = labs_df, aes(x = 2, y = 0.97, label = label), inherit.aes = FALSE, size = 2.5)+
+	theme_bw()+theme(axis.text.x = element_text(angle = 30, hjust = 1))+ylim(0,1)+
+	ylab("Expression-Proteom Correlation")+facet_wrap(vars(celltype))
 ggsave("data/output/proteomics_blksc_gex_correlation_assessment.pdf")
+
+#ggplot(corrs,aes(x=group,y=value))+geom_boxplot()+ stat_compare_means(comparisons = list(c("HighVES-pairs","Random-pairs"),c("HighVES-pairs","LowVES-pairs")),label = "p.signif")+theme_bw()+theme(axis.text.x = element_text(angle = 30, hjust = 1))+ylim(0,1)+ylab("Expression-Proteom Correlation")+facet_wrap(vars(celltype))
+#ggsave("data/output/proteomics_blksc_gex_correlation_assessment.pdf")
 
 dfm_wide<-dfm_list[["Mono_Classical"]]
 dge_cpm<-dge_list[["Mono_Classical"]]
