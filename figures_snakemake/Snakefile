@@ -69,7 +69,13 @@ rule all:
         "data/output/VEAge_per_window.pdf",
         "data/output/bulk_vs_sc_VES_correlation.pdf",
         "data/output/table_bulk_sc_age_trend_agreement.html",
-        "data/output/csVES_vs_HSPC_scatter.pdf"
+        "data/output/csVES_vs_HSPC_scatter.pdf",
+        "data/output/csC1_174_genes.txt",
+        "data/output/csC1_subset_state_vs_abundance_ranking.pdf",
+        "data/output/csC1_subset_count_source_histogram.pdf",
+        "data/output/csC1_subset_full_vs_174.pdf",
+        "data/output/csC3_subset_evaluation.pdf",
+        "data/output/Celltype_vs_all_scores_regression.pdf"
 
 rule VES_Heatmap:
     input:
@@ -292,3 +298,26 @@ rule csVES_HSPC_scatter:
         height=5
     script:
         "scripts/csVES_HSPC_scatter.R"
+
+rule csC1_monocyte_subset:
+    input:
+        celltype_pbulk="data/input/pseudobulk/NICA_batch1to4_new_timepoints_cleaned_normalized.rds",
+        mixture_pbulk="data/input/pseudobulk/NICA_batch1to4_new_timepoints_pseubobulkall_normalized.rds",
+        signatures="data/output/age_subject_variance_ultrastab_sc.RDS"
+    output:
+        subset_genes="data/output/csC1_174_genes.txt",
+        gene_sets="data/output/csC1_gene_sets.csv",
+        results="data/output/csC1_subset_results.csv",
+        panel_b="data/output/csC1_subset_state_vs_abundance_ranking.pdf",
+        panel_c="data/output/csC1_subset_count_source_histogram.pdf",
+        panel_d="data/output/csC1_subset_full_vs_174.pdf",
+        panel_e="data/output/csC3_subset_evaluation.pdf",
+        panel_f="data/output/Celltype_vs_all_scores_regression.pdf"
+    params:
+        subset_share=0.5, expected_full=243, expected_subset=174,
+        n_random=200, n_random_split=200, n_splits=20,
+        random_seed=1, split_random_seed=1000, subset_seed=1,
+        fgsea_seed=123, fgsea_min_size=15, fgsea_max_size=1000,
+        n_expr_bins=10, share_window=0.1, kir_pattern="^KIR[23]D"
+    script:
+        "scripts/csC1_monocyte_subset.R"
