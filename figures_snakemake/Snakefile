@@ -201,7 +201,6 @@ rule proteomics:
         "data/output/proteomics_science_correlation_TLR3.pdf",
         "data/output/proteomics_science_correlation_IL6.pdf",
         "data/output/proteomics_science_correlation_MPO.pdf",
-        "data/output/proteomics_heritability.pdf",
         "data/output/proteomics_blk_gex_correlation.pdf",
         "data/output/proteomics_blk_gex_correlation_CD200-FCGR2C.pdf",
         "data/output/proteomics_blk_gex_correlation_CCL16-DEFA3.pdf",
@@ -229,6 +228,17 @@ rule pves_floor:
         n_sim=100
     script:
         "scripts/pves_floor.R"
+
+rule proteomics_heritability:
+    input:
+        renorm="data/output/proteomics_variance_partition_renorm.rds",
+        dfm="data/output/proteomics_dfm.rds",
+        prot_herit="data/input/proteomics/drouard2025_twin_heritability_proteomics.csv",
+        floors="data/output/pves_floors.csv"
+    output:
+        "data/output/proteomics_heritability.pdf"
+    script:
+        "scripts/proteomics_heritability.R"
 
 rule snapshot_correlations:
     input:

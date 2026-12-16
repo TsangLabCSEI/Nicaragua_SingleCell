@@ -315,17 +315,8 @@ uniprot_map<-dfm[c("Target","UniProtID.x")]
 uniprot_map<-uniprot_map[!duplicated(uniprot_map),]
 rownames(uniprot_map)<-uniprot_map$Target
 uniprot_map$Target<-NULL
-
-df_varp<-do.call(rbind,gene_list)
-df_varp<-as.data.frame(df_varp)
-df_varp$gene<-rownames(df_varp)
-df_varp <- df_varp %>% mutate(var_bio_sum = Sex + Age + Subject.ID + Residuals) %>% mutate(ves_renorm = Subject.ID / var_bio_sum, vex_renorm= Sex / var_bio_sum, vea_renorm= Age / var_bio_sum, res_renorm=Residuals / var_bio_sum)
-df_varp<-df_varp[,c("ves_renorm","vea_renorm","vex_renorm","res_renorm","gene")]
-colnames(df_varp)<-c("Subject","Age","Sex","Residuals","gene")
-df_varp$uniprot<-as.vector(uniprot_map[df_varp$gene,])
-df_varp$heritability<-prot_herit_data[df_varp$uniprot,]$Twin.based.h2
-ggplot(df_varp,aes(x=Subject, y=heritability))+geom_point()+geom_smooth(method="lm")+geom_hline(yintercept = 0.7, linetype = "dashed", color = "red", linewidth = 1) +stat_cor(method = "spearman")+theme_bw()
-ggsave("data/output/proteomics_heritability.pdf",width = 4, height = 4)
+# proteomics_heritability.pdf is drawn by scripts/proteomics_heritability.R (rule proteomics_heritability),
+# which needs the pVES floor from rule pves_floor, itself downstream of this script.
 
 ### visualize top proteins with highest variance explained by subject
 df_varp<-do.call(rbind,gene_list)
