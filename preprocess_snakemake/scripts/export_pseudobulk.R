@@ -15,6 +15,10 @@ MIN_SAMPLES_PER_CELLTYPE <- 15
 #Cell annotation column
 CELL_ANNOTATION_COLUMN <- "manual.cid"
 
+#params: all_cells = True pools all cells of a sample into one pseudobulk (list element "all")
+#instead of one pseudobulk per cell type; same filters otherwise
+ALL_CELLS <- isTRUE(snakemake@params[["all_cells"]])
+
 #read in data
 dataset.all.filt<-dataset.all[,which(dataset.all$gender %in% c("M","F"))]
 
@@ -26,7 +30,12 @@ meta$barcodes<-colnames(dataset.all.filt)
 rna <- GetAssayData(seurat_obj, assay = "RNA", slot = "counts")
 
 sample_cols <- c("matched.individual", "matched.timepoint.age", "gender", "age", "batch")
-sample_cols <- c(sample_cols, CELL_ANNOTATION_COLUMN)
+if (ALL_CELLS) {
+  celltypes <- rep("all", ncol(seurat_obj))
+} else {
+  celltypes <- meta[[CELL_ANNOTATION_COLUMN]]
+  sample_cols <- c(sample_cols, CELL_ANNOTATION_COLUMN)
+}
 
 
 print("sample_cols that aren't in metadata")
@@ -34,7 +43,7 @@ sample_cols[!sample_cols %in% colnames(meta)]
 
 samples <- paste(meta$matched.individual, meta$matched.timepoint.age, meta$batch, sep = "_")
 
-pseudobulk_list <- getPseudobulkList(mat = rna, celltypes = meta[[CELL_ANNOTATION_COLUMN]], 
+pseudobulk_list <- getPseudobulkList(mat = rna, celltypes = celltypes,
                                      meta = meta,
                                      samples = samples, 
                                      min_cells_per_pool = MIN_CELLS_PER_POOL, 

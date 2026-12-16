@@ -5,6 +5,7 @@ rule all:
     input:
         "data/output/NICA_batch1to4_new_timepoints_cleaned.rds",
         "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds",
+        "data/output/NICA_batch1to4_new_timepoints_pseubobulkall_normalized.rds",
         "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpar.rds",
         "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_spline.rds",
         "data/output/NICA_batch1to4_new_timepoints_limma_fgsea_simplified_age_results.rds",
@@ -53,6 +54,24 @@ rule normalize_pseudobulk:
         pbulk_obj="data/output/NICA_batch1to4_new_timepoints_cleaned.rds"
     output:
         pbulk_out="data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds"
+    script:
+        "scripts/normalize_and_batch_correct_pseudobulk.R"
+
+rule export_pseudobulk_allcells:
+    input:
+        seurat_obj="data/input/seurat_object/NICAall_combined_manual_labeled_cleaned_final_wb1.rds"
+    output:
+        pbulk_out="data/output/NICA_batch1to4_new_timepoints_pseubobulkall.rds"
+    params:
+        all_cells=True
+    script:
+        "scripts/export_pseudobulk.R"
+
+rule normalize_pseudobulk_allcells:
+    input:
+        pbulk_obj="data/output/NICA_batch1to4_new_timepoints_pseubobulkall.rds"
+    output:
+        pbulk_out="data/output/NICA_batch1to4_new_timepoints_pseubobulkall_normalized.rds"
     script:
         "scripts/normalize_and_batch_correct_pseudobulk.R"
 
