@@ -186,6 +186,7 @@ df_intrcpt<-as.data.frame(df_intrcpt)
 
 
 ### visualize variance partition
+saveRDS(df_varp,"data/output/proteomics_variance_partition_raw.rds")
 df_varp_mltd<-reshape2::melt(df_varp)
 ggplot(df_varp_mltd,aes(x=variable,y=value,fill=variable))+geom_violin(scale = "width")+theme_bw()+
         theme(axis.text.x = element_text(angle = 30, vjust = 1, hjust=1))
@@ -194,6 +195,7 @@ ggsave("data/output/proteomics_variance_partition_allcovar.pdf",width = 8, heigh
 df_varp <- df_varp %>% mutate(var_bio_sum = Sex + Age + Subject.ID + Residuals) %>% mutate(ves_renorm = Subject.ID / var_bio_sum, vex_renorm= Sex / var_bio_sum,vea_renorm= Age / var_bio_sum, res_renorm=Residuals / var_bio_sum)
 df_varp<-df_varp[,c("ves_renorm","vea_renorm","vex_renorm","res_renorm")]
 colnames(df_varp)<-c("Subject","Age","Sex","Residuals")
+saveRDS(df_varp,"data/output/proteomics_variance_partition_renorm.rds")
 df_varp_mltd<-reshape2::melt(df_varp)
 
 df_varp_mltd<-df_varp_mltd[df_varp_mltd$variable %in% c("Subject","Age","Sex"),]

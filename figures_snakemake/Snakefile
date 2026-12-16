@@ -56,6 +56,7 @@ rule all:
         "data/output/proteomics_scMono_gex_correlation_OSCAR-VSTM1.pdf",
         "data/output/proteomics_scCD8EM_gex_correlation.pdf",
         "data/output/proteomics_scCD8EM_gex_correlation_IL12B-CD7.pdf",
+        "data/output/pves_floors.csv",
         "data/output/snapshot_NICAage6_corr.pdf",
         "data/output/snapshot_EUCLIDS_corr.pdf",
         "data/output/T1D_Finnish_control_cohort.pdf",
@@ -201,9 +202,26 @@ rule proteomics:
         "data/output/proteomics_scMono_gex_correlation.pdf",
         "data/output/proteomics_scMono_gex_correlation_OSCAR-VSTM1.pdf",
         "data/output/proteomics_scCD8EM_gex_correlation.pdf",
-        "data/output/proteomics_scCD8EM_gex_correlation_IL12B-CD7.pdf"
+        "data/output/proteomics_scCD8EM_gex_correlation_IL12B-CD7.pdf",
+        dfm="data/output/proteomics_dfm.rds",
+        varp_raw="data/output/proteomics_variance_partition_raw.rds",
+        varp_renorm="data/output/proteomics_variance_partition_renorm.rds"
     script:
         "scripts/nulisa_proteomics.R"
+
+rule pves_floor:
+    input:
+        dfm="data/output/proteomics_dfm.rds",
+        raw="data/output/proteomics_variance_partition_raw.rds",
+        renorm="data/output/proteomics_variance_partition_renorm.rds"
+    output:
+        FLOORS="data/output/pves_floors.csv",
+        CHECK="data/output/pves_floors_M3b1.txt",
+        SIMS="data/output/pves_sim_ves.rds"
+    params:
+        n_sim=100
+    script:
+        "scripts/pves_floor.R"
 
 rule snapshot_correlations:
     input:
