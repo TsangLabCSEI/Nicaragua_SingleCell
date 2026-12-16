@@ -68,7 +68,8 @@ rule all:
         "data/output/Age_and_Sex_interaction.pdf",
         "data/output/VEAge_per_window.pdf",
         "data/output/bulk_vs_sc_VES_correlation.pdf",
-        "data/output/table_bulk_sc_age_trend_agreement.html"
+        "data/output/table_bulk_sc_age_trend_agreement.html",
+        "data/output/csVES_vs_HSPC_scatter.pdf"
 
 rule VES_Heatmap:
     input:
@@ -271,3 +272,23 @@ rule bulk_sc_correlations:
         "data/output/table_bulk_sc_age_trend_agreement.html"
     script:
         "scripts/bulk_sc_agreement.R"
+
+rule csVES_HSPC_scatter:
+    input:
+        vpars_renorm="data/input/variance_partition_results/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds",
+        vpars_sort_renorm="data/input/variance_partition_results/NICA_sorted_coarse_pbulk_fsex_vpars_object_renorm.rds",
+        ultrastab_sc="data/output/age_subject_variance_ultrastab_sc.RDS",
+        ves_floors="data/input/variance_partition_results/sc_ves_floor_floors.csv"
+    output:
+        pdf="data/output/csVES_vs_HSPC_scatter.pdf",
+        regression="data/output/csVES_vs_HSPC_scatter_regression.csv",
+        genes="data/output/csVES_vs_HSPC_scatter_genes.csv",
+        summary="data/output/csVES_vs_HSPC_scatter_summary.txt"
+    params:
+        hspc_max_x=0.5,
+        mutual_min=0.5,
+        n_mutual=10,
+        width=16,
+        height=5
+    script:
+        "scripts/csVES_HSPC_scatter.R"
