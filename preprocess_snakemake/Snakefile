@@ -21,7 +21,8 @@ rule all:
         "data/output/NICA_sorted_fine_pbulk_fsex_vpars_object.rds",
         "data/output/NICA_sorted_fine_pbulk_fsex_vpars_object_renorm.rds",
         "data/output/NICA_batch1to4_new_timepoints_fsex_subject_enriched_with_labels_srt_fine.rds",
-        "data/output/NICA_sorted_fine_pbulk_limma_fgsea_simplified_age_results.rds"
+        "data/output/NICA_sorted_fine_pbulk_limma_fgsea_simplified_age_results.rds",
+        "data/output/sc_ves_floor_floors.csv"
 
 rule export_pseudobulk:
     input:
@@ -187,3 +188,75 @@ rule renorm_vpar_results_adult_old:
         "data/output/age_subject_variance_VESlist_adult_old_aging_cohort_renorm.RDS"
     script:
         "scripts/renorm_vpar_results_adult_old.R"
+
+
+#VES floor computation
+import re
+def safe_name(x): return re.sub(r"[^A-Za-z0-9]+", "_", x)
+
+# Pseudobulk objects and their variance partition outputs
+SC_PBULK   = "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized.rds"
+CRS_PBULK  = "data/output/NICA_sorted_coarse_pbulk_normalized.rds"
+FNE_PBULK  = "data/output/NICA_sorted_fine_pbulk_normalized.rds"
+SC_VPARS   = "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpar.rds"
+SC_RENORM  = "data/output/NICA_batch1to4_new_timepoints_cleaned_normalized_fsex_vpars_object_renorm.rds"
+CRS_VPARS  = "data/output/NICA_sorted_coarse_pbulk_fsex_vpar.rds"
+CRS_RENORM = "data/output/NICA_sorted_coarse_pbulk_fsex_vpars_object_renorm.rds"
+FNE_VPARS  = "data/output/NICA_sorted_fine_pbulk_fsex_vpar.rds"
+FNE_RENORM = "data/output/NICA_sorted_fine_pbulk_fsex_vpars_object_renorm.rds"
+
+SC_TYPES  = ["B_Mem","B_Mem_CD11c","B_Naive","CD4_CM","CD4_EM","CD4_Naive","CD4_Th1","CD4_Treg",
+             "CD8_EM","CD8_Naive","CD8_SCM_like","CD8_TEMRA","cDC","gdT_Vd1","gdT_Vd2","ILC","MAIT",
+             "Mono_Classical","Mono_NonClassical","NK_CD16hi","NK_CD56hiCD16lo","NK_proliferating",
+             "NKT_like","pDC","T_DN","T_Platelet_bind"]
+CRS_TYPES = ["sorted-CD4_Treg_scm_like","sorted-CD4_Tscm","sorted-CD8_Tscm","sorted-cDC",
+             "sorted-HSPC","sorted-pDC","sorted-T_NK_like"]
+FNE_TYPES = ["Lymphocyte Progenitors","Myeloid Progenitors"]
+SC_CELLTYPES = SC_TYPES + CRS_TYPES + FNE_TYPES
+
+# Which pseudobulk / vpars / renorm file each cell type comes from
+SOURCES = {
+    "sc":  dict(pbulk=SC_PBULK,  vpars=SC_VPARS,  renorm=SC_RENORM,  types=SC_TYPES),
+    "crs": dict(pbulk=CRS_PBULK, vpars=CRS_VPARS, renorm=CRS_RENORM, types=CRS_TYPES),
+    "fne": dict(pbulk=FNE_PBULK, vpars=FNE_VPARS, renorm=FNE_RENORM, types=FNE_TYPES),
+}
+# Wildcards use safe names ("sorted-HSPC" -> "sorted_HSPC", "Lymphocyte Progenitors" -> "Lymphocyte_Progenitors");
+# the export script matches them against the safe names of the pseudobulk's cell types
+CT_SOURCE = {safe_name(t): s for s, d in SOURCES.items() for t in d["types"]}
+assert len(CT_SOURCE) == len(SC_CELLTYPES), "two cell types map to the same safe name"
+CELLTYPES = [safe_name(t) for t in SC_CELLTYPES]
+
+def ct_file(key):
+    return lambda wc: SOURCES[CT_SOURCE[wc.celltype]][key]
+
+wildcard_constraints:
+    celltype = "|".join(CELLTYPES)
+
+rule sc_ves_floor_export_params:
+    input:  pbulk_obj = ct_file("pbulk")
+    output: "data/output/ves_floor_sc/{celltype}_params.rds"
+    threads: 1
+    resources: mem_mb = 64000, runtime = 720, cpus_per_task = 1
+    script: "scripts/sc_ves_floor_export_params.R"
+
+rule sc_ves_floor_select_genes:
+    input:  PARAMS = "data/output/ves_floor_sc/{celltype}_params.rds",
+            VPARS  = ct_file("vpars"),
+            RENORM = ct_file("renorm")
+    output: GENES = "data/output/ves_floor_sc/{celltype}_genes.rds"
+    script: "scripts/sc_ves_floor_select_genes.R"
+
+rule sc_ves_floor_sim:
+    input:  GENES = "data/output/ves_floor_sc/{celltype}_genes.rds"
+    output: "data/output/ves_floor_sc/{celltype}_sim.rds"
+    params: ct_index = lambda wc: CELLTYPES.index(wc.celltype),   # seed offset per cell type
+            n_sim = 100
+    script: "scripts/sc_ves_floor_sim.R"
+
+rule sc_ves_floor_combine:
+    input:  GENES = expand("data/output/ves_floor_sc/{celltype}_genes.rds", celltype=CELLTYPES),
+            SIMS  = expand("data/output/ves_floor_sc/{celltype}_sim.rds",   celltype=CELLTYPES)
+    output: FLOORS = "data/output/sc_ves_floor_floors.csv",
+            SIMS   = "data/output/sc_ves_floor_sims.rds",
+            CHECK  = "data/output/sc_ves_floor_check.txt"
+    script: "scripts/sc_ves_floor_combine.R"
