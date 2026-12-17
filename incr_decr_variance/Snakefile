@@ -1,8 +1,7 @@
 configfile: "config.yaml"
 singularity: "file:///gpfs/gibbs/pi/csei/users/lb2336/incr_decr_svariance/singularity/intrinsicness_0.1.sif" 
 
-CELLTYPES = ["B_Mem","B_Naive","CD4_Mem","CD4_Naive","CD8_Mem","CD8_Naive","gdT_Vd1","gdT_Vd2","MAIT","Mono_Classical","Mono_NonClassical","NK_CD16hi","pDC"] 
-
+CELLTYPES = ["B_Mem","B_Naive","CD4_CM","CD4_Th1","CD4_Treg","CD4_Naive","CD8_EM","CD8_Naive","Mono_Classical","Mono_NonClassical","NK_CD16hi","gdT_Vd1","gdT_Vd2","NK_CD56hiCD16lo","pDC","cDC"]
 
 rule all:    
     input:
@@ -14,9 +13,10 @@ rule all:
 
 WINDOWS = []
 
+#for i in range(2,9):
+#    WINDOWS.append(str(i) + "to" + str(i + 5))
 
-for i in range(2,9):
-    WINDOWS.append(str(i) + "to" + str(i + 5))
+WINDOWS=["2to20"]
 
 BOOT_ITER = range(0,10) 
 
