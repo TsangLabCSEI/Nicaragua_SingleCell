@@ -142,6 +142,7 @@ CAT_ALPHA <- setNames(c(0.4, 1,   1,   1  ), CAT_LEVELS)
 
 g <- ggplot(df_plot, aes(x = subject_variance_explained,
                          y = HSPC_subject_variance_explained)) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey30", linewidth = LINE_W, linetype = "dashed") +  # identity line
   geom_point(aes(colour = category, size = category, alpha = category)) +
   geom_smooth(data = df_fit,
               method = "lm", formula = y ~ x, se = TRUE,
