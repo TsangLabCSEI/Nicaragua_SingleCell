@@ -29,6 +29,7 @@ for (a in c(str_split_i(snakemake@input[["pbulk_obj"]],"\\.",1))){
     dge <- dge[, !is.na(dge$samples$matched.timepoint.age)]
     dge <- dge[, dge$samples$matched.timepoint.age!=1]
     dge <- dge[, as.numeric(as.character(dge$samples$matched.timepoint.age))<=14]
+    dge <- dge[, !is.na(dge$samples$matched.timepoint.age)]   # drops the all-NA columns created by non-numeric ages
     
     # make things factors ---------------------------------------------
     meta <- dge$samples
